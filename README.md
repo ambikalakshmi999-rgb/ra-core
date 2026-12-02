@@ -1,34 +1,13 @@
 # RA Core
 
-Bring application, API, server and infrastructure health into a single workspace.
+RA Core is a RIZ × ALK26 incident coordination workspace. Open the active queue to see the next action and impact, or inspect Service dependencies to trace which services could be affected by an upstream outage.
 
-**RIZ × ALK26** · Two minds. One vision.
+![Incident queue and next actions with sample data](docs/workflow.png)
 
-![Desktop dashboard using labeled sample data](docs/dashboard.png)
+## Walk through an incident
 
-[Mobile dashboard](docs/mobile.png)
+Register `Database` and `Orders API` in Workspace. Set `Orders API` to depend on `Database`. The Database entry will list Orders API under potential downstream impact. Add an incident for Orders API to bring its owner and runbook into the incident view. Dependencies use exact service names separated by commas. Keep names unique and update links when renaming services.
 
-## Run locally
+Start with Node 24+. Copy `.env.example` to `.env`, temporarily set `APP_PASSWORD` (12+ characters), and run `node --env-file-if-exists=.env server.mjs user workspace-admin admin`. Clear the password, run `npm start` and open http://127.0.0.1:3000. Configure `CHECK_TARGETS` for approved endpoint observations if needed.
 
-Requires Node.js 24 or newer. The app uses native HTTP, SQLite and browser JavaScript. It has no npm dependencies.
-
-1. Copy `.env.example` to `.env` and configure any project-specific settings.
-2. Temporarily set the `APP_PASSWORD` environment variable to a unique password of at least 12 characters. Run `node --env-file-if-exists=.env server.mjs user workspace-admin admin`. Remove the password from your shell environment afterward. To provision a reader or standard account, use a different username and the `member` role.
-3. Run `npm start`. Open [http://127.0.0.1:3000](http://127.0.0.1:3000) and sign in.
-4. Select **Load sample data** to populate a labeled sample dashboard. Use **Workspace** in the overview data selector to view live and manually entered records.
-
-## Workflow
-
-Add Application, API, Server and Infrastructure services with owners and runbooks. Log incidents with next actions and use the health checks collection for live observations. Inventory status and incident lifecycle are operator-managed.
-
-Set `CHECK_TARGETS` to a JSON object mapping aliases to approved HTTP(S) health URLs. Use the alias from Health checks to run a manual probe. To record scheduled observations, set `CHECK_INTERVAL_SECONDS` (60–86400) and `MONITOR_ACCOUNT` to an existing administrator username. Checks follow no redirects and record status, response and latency. Configure only endpoints you are authorized to monitor.
-
-## Architecture and deployment
-
-The browser interface calls a same-origin JSON API. The server validates requests and keeps sessions and account-scoped records in a local SQLite database. SQLite uses WAL mode. Back up the database consistently using SQLite's backup facilities or stop the process before copying the database and its companion files.
-
-Deploy each repository separately under a dedicated non-root service account. Attach persistent storage for `DB_PATH`. Use one Node process per database, a reverse proxy with HTTPS and its public HTTPS origin in `APP_ORIGIN`. Set `COOKIE_SECURE=1` and keep the app bound to loopback when the proxy is on the same host. Enforce proxy request limits and use edge rate limits for Internet-facing deployment. Application login throttling is per Node process and socket peer.
-
-Run `npm test` for the included HTTP regression suite. The optional browser smoke test under `docs/` was run using Playwright and Chromium against an isolated local instance.
-
-Designed together. Engineered with purpose.
+Services and incidents are account-scoped. Downstream impact is computed from registered links. Incident statuses and next actions are entered by operators. Endpoint observations do not drive status changes or page responders. Check the API behavior with `npm test`.

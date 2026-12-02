@@ -24,7 +24,8 @@
           "Outage",
           "Maintenance"
         ],
-        "Runbook": "note"
+        "Runbook": "note",
+        "Depends on": "optional-note"
       }
     },
     "checks": {
