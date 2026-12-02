@@ -1,0 +1,146 @@
+{
+  "slug": "ra-core",
+  "name": "RA Core",
+  "layout": "core",
+  "category": "IT OPERATIONS",
+  "heading": "Operations command center",
+  "description": "Bring application, API, server and infrastructure health into a single workspace.",
+  "tables": {
+    "services": {
+      "label": "Service inventory",
+      "description": "Document service ownership, operational status and recovery runbooks.",
+      "fields": {
+        "Service": "text",
+        "Type": [
+          "Application",
+          "API",
+          "Server",
+          "Infrastructure"
+        ],
+        "Owner": "text",
+        "Status": [
+          "Operational",
+          "Degraded",
+          "Outage",
+          "Maintenance"
+        ],
+        "Runbook": "note"
+      }
+    },
+    "checks": {
+      "label": "Health checks",
+      "description": "Run an administrator-configured endpoint check and inspect the result.",
+      "fields": {
+        "Target": "text",
+        "Status": "text",
+        "Response": "text",
+        "Latency ms": "number",
+        "Time": "text"
+      },
+      "readonly": true
+    },
+    "incidents": {
+      "label": "Operations incidents",
+      "description": "Coordinate recovery and document impact, next actions and status.",
+      "fields": {
+        "Incident": "text",
+        "Service": "text",
+        "Impact": "note",
+        "Status": [
+          "Investigating",
+          "Mitigating",
+          "Resolved"
+        ],
+        "Next action": "note"
+      }
+    }
+  },
+  "samples": {
+    "services": [
+      [
+        "Customer portal",
+        "Application",
+        "Web team",
+        "Operational",
+        "Check health endpoint and recent deployment"
+      ],
+      [
+        "Billing API",
+        "API",
+        "Platform",
+        "Degraded",
+        "Review error rates and upstream timeouts"
+      ],
+      [
+        "Worker node",
+        "Server",
+        "Infrastructure",
+        "Operational",
+        "Review queue depth"
+      ],
+      [
+        "Object storage",
+        "Infrastructure",
+        "Infrastructure",
+        "Operational",
+        "Check availability and latency"
+      ]
+    ],
+    "checks": [
+      [
+        "Billing API",
+        "Unavailable",
+        "HTTP 503",
+        422,
+        "Example observation"
+      ]
+    ],
+    "incidents": [
+      [
+        "Intermittent billing failures",
+        "Billing API",
+        "Checkout retries increased",
+        "Investigating",
+        "Review upstream response times and dependency status"
+      ]
+    ]
+  },
+  "metrics": [
+    {
+      "label": "Managed services",
+      "kind": "services"
+    },
+    {
+      "label": "Degraded services",
+      "kind": "services",
+      "field": "Status",
+      "match": "Degraded"
+    },
+    {
+      "label": "Incidents under investigation",
+      "kind": "incidents",
+      "field": "Status",
+      "match": "Investigating"
+    }
+  ],
+  "report": {
+    "title": "Inventory by service type",
+    "kind": "services",
+    "group": "Type"
+  },
+  "recent": "services",
+  "actions": [
+    {
+      "id": "probe",
+      "label": "Check endpoint",
+      "kind": "checks",
+      "fields": {
+        "Target": "text"
+      },
+      "admin": true
+    }
+  ],
+  "identity": "RIZ × ALK26",
+  "tagline": "Two minds. One vision.",
+  "signature": "Designed together. Engineered with purpose."
+}
